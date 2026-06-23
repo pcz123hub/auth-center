@@ -1,0 +1,77 @@
+server:
+  port: 8500
+
+spring:
+  application:
+    name: auth-center
+  datasource:
+    url: jdbc:mysql://localhost:3306/auth_center?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 30000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.auth.center.model.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+############## Sa-Token 配置 ##############
+sa-token:
+  # token 名称
+  token-name: Authorization
+  # token 前缀
+  token-prefix: Bearer
+  # token 有效期（秒），默认7天
+  timeout: 604800
+  # token 临时有效期（秒），默认为 3600 秒，无操作过期时间
+  active-timeout: 1800
+  # 是否允许同一账号同时在线
+  is-concurrent: true
+  # 同一账号最大登录数量
+  max-login-count: 5
+  # 是否在登录时自动续期
+  auto-renew: true
+  # 是否输出操作日志
+  is-log: false
+  # JWT 秘钥
+  jwt-secret-key: auth-center-jwt-secret-key-2024-8888-9999
+
+# 自定义配置
+auth:
+  # 登录失败最大次数
+  login-max-fail: 5
+  # 登录失败锁定时间（分钟）
+  login-lock-minutes: 15
+  # 是否开启异地登录检测
+  detect-remote-login: true
+  # 需要记录审计日志的敏感接口
+  audit-paths:
+    - /api/permission/**
+    - /api/role/**
+    - /api/user/reset-password
+    - /api/user/status

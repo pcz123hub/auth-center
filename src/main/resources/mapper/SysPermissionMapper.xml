@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.auth.center.mapper.SysPermissionMapper">
+
+    <!-- 查询角色关联的权限列表 -->
+    <select id="selectByRoleId" resultType="com.auth.center.model.entity.SysPermission">
+        SELECT p.*
+        FROM sys_role_permission rp
+        INNER JOIN sys_permission p ON rp.permission_id = p.id
+        WHERE rp.role_id = #{roleId}
+          AND p.deleted = 0
+        ORDER BY p.parent_id ASC, p.sort ASC
+    </select>
+
+    <!-- 查询用户拥有的所有权限 -->
+    <select id="selectByUserId" resultType="com.auth.center.model.entity.SysPermission">
+        SELECT DISTINCT p.*
+        FROM sys_user_role ur
+        INNER JOIN sys_role r ON ur.role_id = r.id AND r.status = 1 AND r.deleted = 0
+        INNER JOIN sys_role_permission rp ON ur.role_id = rp.role_id
+        INNER JOIN sys_permission p ON rp.permission_id = p.id AND p.status = 1 AND p.deleted = 0
+        WHERE ur.user_id = #{userId}
+        ORDER BY p.parent_id ASC, p.sort ASC
+    </select>
+
+    <!-- 查询用户拥有的菜单（类型1、2） -->
+    <select id="selectMenuByUserId" resultType="com.auth.center.model.entity.SysPermission">
+        SELECT DISTINCT p.*
+        FROM sys_user_role ur
+        INNER JOIN sys_role r ON ur.role_id = r.id AND r.status = 1 AND r.deleted = 0
+        INNER JOIN sys_role_permission rp ON ur.role_id = rp.role_id
+        INNER JOIN sys_permission p ON rp.permission_id = p.id AND p.status = 1 AND p.deleted = 0
+        WHERE ur.user_id = #{userId}
+          AND p.perm_type IN (1, 2)
+        ORDER BY p.parent_id ASC, p.sort ASC
+    </select>
+
+</mapper>

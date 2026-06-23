@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.auth.center.mapper.SysUserMapper">
+
+    <!-- 查询用户角色编码列表 -->
+    <select id="selectRoleCodesByUserId" resultType="string">
+        SELECT r.role_code
+        FROM sys_user_role ur
+        INNER JOIN sys_role r ON ur.role_id = r.id
+        WHERE ur.user_id = #{userId}
+          AND r.status = 1
+          AND r.deleted = 0
+    </select>
+
+    <!-- 查询用户权限标识列表（通过角色-权限） -->
+    <select id="selectPermCodesByUserId" resultType="string">
+        SELECT DISTINCT p.perm_code
+        FROM sys_user_role ur
+        INNER JOIN sys_role r ON ur.role_id = r.id
+        INNER JOIN sys_role_permission rp ON ur.role_id = rp.role_id
+        INNER JOIN sys_permission p ON rp.permission_id = p.id
+        WHERE ur.user_id = #{userId}
+          AND r.status = 1
+          AND r.deleted = 0
+          AND p.status = 1
+          AND p.deleted = 0
+          AND p.perm_code IS NOT NULL
+          AND p.perm_code != ''
+    </select>
+
+    <!-- 查询用户菜单权限标识列表（perms 列） -->
+    <select id="selectPermsByUserId" resultType="string">
+        SELECT DISTINCT p.perms
+        FROM sys_user_role ur
+        INNER JOIN sys_role r ON ur.role_id = r.id
+        INNER JOIN sys_role_permission rp ON ur.role_id = rp.role_id
+        INNER JOIN sys_permission p ON rp.permission_id = p.id
+        WHERE ur.user_id = #{userId}
+          AND r.status = 1
+          AND r.deleted = 0
+          AND p.status = 1
+          AND p.deleted = 0
+          AND p.perms IS NOT NULL
+          AND p.perms != ''
+    </select>
+
+</mapper>
